@@ -1,0 +1,3559 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Manajemen Produk — Monochrome Glass &amp; Dot-Matrix</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --glass-left: rgba(92, 95, 100, 0.48);
+      --glass-panel: rgba(52, 54, 59, 0.58);
+      --glass-card: rgba(36, 38, 42, 0.66);
+      --matrix-black: #050506;
+      --ink: #f4f5f7;
+      --ink-soft: rgba(255, 255, 255, 0.68);
+      --ink-muted: rgba(255, 255, 255, 0.45);
+      --border-glass: rgba(255, 255, 255, 0.14);
+      --border-input: rgba(255, 255, 255, 0.24);
+      --radius-window: 18px;
+      --radius-card: 18px;
+      --radius-pill: 999px;
+      --shadow-window: 0 34px 85px rgba(0, 0, 0, 0.72),
+                       0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: #1c1d20;
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================
+       MISTY MONOCHROME MOUNTAIN PARALLAX CANVAS
+    ========================================== */
+    #mountainBgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+    }
+
+    /* ==========================================
+       TOAST NOTIFICATION (Frosted Smoked Glass)
+    ========================================== */
+    .toast-wrap {
+      position: fixed;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 160;
+      width: min(480px, calc(100vw - 32px));
+    }
+
+    .toast {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      border-radius: var(--radius-pill);
+      background: rgba(12, 13, 15, 0.92);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 500;
+      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.65);
+      animation: fadeSlideDown 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .toast.error {
+      border-color: rgba(248, 113, 113, 0.5);
+    }
+
+    @keyframes fadeSlideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-12px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .toast-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
+      flex-shrink: 0;
+    }
+
+    .toast.error .toast-dot {
+      background: #f87171;
+      box-shadow: 0 0 10px rgba(248, 113, 113, 0.9);
+    }
+
+    .toast-close {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 1.15rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0 4px;
+    }
+
+    .toast-close:hover {
+      color: #ffffff;
+    }
+
+    /* ==========================================
+       AUTH SCREEN (Frosted Glass + Dot-Matrix Cat)
+    ========================================== */
+    .auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+    }
+
+    .auth-card {
+      position: relative;
+      width: 100%;
+      max-width: 860px;
+      min-height: 495px;
+      border-radius: var(--radius-window);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow: var(--shadow-window),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      background: linear-gradient(
+        90deg,
+        rgba(96, 99, 104, 0.46) 0%,
+        rgba(78, 80, 85, 0.48) 38%,
+        rgba(18, 19, 21, 0.93) 53%,
+        #050506 64%,
+        #040405 100%
+      );
+      backdrop-filter: blur(22px) saturate(110%);
+      -webkit-backdrop-filter: blur(22px) saturate(110%);
+      display: grid;
+      grid-template-columns: 46% 54%;
+      overflow: hidden;
+      animation: cardEntrance 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes cardEntrance {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @media (max-width: 780px) {
+      .auth-card {
+        grid-template-columns: 1fr;
+        background: linear-gradient(
+          180deg,
+          rgba(88, 91, 96, 0.55) 0%,
+          rgba(22, 23, 26, 0.94) 58%,
+          #040405 100%
+        );
+      }
+    }
+
+    .auth-left {
+      position: relative;
+      z-index: 3;
+      padding: 48px 42px 48px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    @media (max-width: 780px) {
+      .auth-left {
+        padding: 36px 28px 24px;
+      }
+    }
+
+    .auth-form-inner {
+      width: 100%;
+      max-width: 280px;
+    }
+
+    @media (max-width: 780px) {
+      .auth-form-inner {
+        max-width: 100%;
+      }
+    }
+
+    .auth-title {
+      font-size: 1.55rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-bottom: 3px;
+    }
+
+    .auth-subtitle {
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.58);
+      margin-bottom: 24px;
+    }
+
+    .form-anim {
+      animation: formFade 0.25s ease-out;
+    }
+
+    @keyframes formFade {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .glass-field {
+      margin-bottom: 15px;
+    }
+
+    .glass-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .glass-label-row label {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .glass-label-hint {
+      font-size: 0.7rem;
+      color: rgba(255, 255, 255, 0.65);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 0;
+      transition: color 0.15s ease;
+    }
+
+    .glass-label-hint:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .pill-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pill-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-input);
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.82rem;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .pill-input.with-icon {
+      padding-right: 40px;
+    }
+
+    .pill-input.input-invalid {
+      border-color: rgba(248, 113, 113, 0.75);
+      box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.14);
+    }
+
+    .pill-input::placeholder {
+      color: rgba(255, 255, 255, 0.36);
+    }
+
+    .pill-input:focus {
+      outline: none;
+      border-color: rgba(255, 255, 255, 0.68);
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.09);
+    }
+
+    .field-error-msg {
+      margin-top: 5px;
+      padding-left: 12px;
+      font-size: 0.71rem;
+      color: #fca5a5;
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 12px;
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.52);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      transition: color 0.15s ease;
+    }
+
+    .eye-btn:hover {
+      color: #ffffff;
+    }
+
+    .eye-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .black-pill-btn {
+      width: 100%;
+      height: 42px;
+      margin-top: 6px;
+      border-radius: var(--radius-pill);
+      background: #050506;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+      transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .black-pill-btn:hover:not(:disabled) {
+      background: #121317;
+      border-color: rgba(255, 255, 255, 0.32);
+      transform: translateY(-1px);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .black-pill-btn:active:not(:disabled) {
+      transform: translateY(0) scale(0.985);
+    }
+
+    .black-pill-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .auth-switch-footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.56);
+      line-height: 1.6;
+    }
+
+    .auth-switch-link {
+      display: inline-block;
+      background: none;
+      border: none;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      margin-top: 1px;
+      transition: opacity 0.15s ease;
+    }
+
+    .auth-switch-link:hover {
+      opacity: 0.8;
+    }
+
+    .auth-right-matrix {
+      position: relative;
+      min-height: 495px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    @media (max-width: 780px) {
+      .auth-right-matrix {
+        min-height: 280px;
+      }
+    }
+
+    #authCatCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .matrix-caption {
+      position: absolute;
+      top: 18px;
+      right: 22px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.28);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* ==========================================
+       DASHBOARD — PANEL MANAJEMEN PRODUK
+    ========================================== */
+    .dashboard-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 26px 18px 64px;
+      animation: cardEntrance 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .dash-hero-card {
+      position: relative;
+      border-radius: var(--radius-window);
+      border: 1px solid var(--border-glass);
+      box-shadow: var(--shadow-window),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      background: linear-gradient(
+        90deg,
+        rgba(86, 89, 94, 0.52) 0%,
+        rgba(56, 58, 62, 0.58) 46%,
+        rgba(14, 15, 17, 0.95) 68%,
+        #050506 100%
+      );
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 275px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 880px) {
+      .dash-hero-card {
+        grid-template-columns: 1fr;
+        background: rgba(44, 46, 50, 0.72);
+      }
+      .dash-hero-matrix {
+        display: none;
+      }
+    }
+
+    .dash-hero-left {
+      padding: 24px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      z-index: 2;
+    }
+
+    @media (max-width: 540px) {
+      .dash-hero-left {
+        padding: 20px 18px;
+      }
+    }
+
+    .dash-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.78rem;
+      color: #ffffff;
+    }
+
+    .status-led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 8px #ffffff;
+    }
+
+    .user-email-span {
+      color: rgba(255, 255, 255, 0.55);
+      font-size: 0.74rem;
+    }
+
+    @media (max-width: 560px) {
+      .user-email-span {
+        display: none;
+      }
+    }
+
+    .dash-title-block h1 {
+      font-size: 1.48rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .dash-title-block p {
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+    }
+
+    .dash-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .glass-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 15px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .glass-pill-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .glass-pill-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .glass-pill-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .glass-pill-btn.solid-dark {
+      background: #050506;
+      border-color: rgba(255, 255, 255, 0.18);
+      font-weight: 600;
+    }
+
+    .glass-pill-btn.solid-dark:hover:not(:disabled) {
+      background: #15161a;
+      border-color: rgba(255, 255, 255, 0.38);
+    }
+
+    .count-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.16);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      font-weight: 600;
+    }
+
+    .dash-hero-matrix {
+      position: relative;
+      min-height: 170px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    #dashCatCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 4 Smoked-Glass Stat Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-glass-card {
+      position: relative;
+      border-radius: var(--radius-card);
+      padding: 17px 20px;
+      background: var(--glass-panel);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-glass);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+      overflow: hidden;
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+
+    .stat-glass-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .stat-glass-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 84px;
+      height: 100%;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+      background-size: 6px 6px;
+      mask-image: linear-gradient(90deg, transparent, black);
+      -webkit-mask-image: linear-gradient(90deg, transparent, black);
+      pointer-events: none;
+    }
+
+    .stat-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.67rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 5px;
+    }
+
+    .stat-val {
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .stat-sub {
+      margin-top: 4px;
+      font-size: 0.71rem;
+      color: var(--ink-muted);
+    }
+
+    /* Main CRUD Workspace Grid */
+    .crud-grid {
+      display: grid;
+      grid-template-columns: 335px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .crud-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .glass-panel-card {
+      background: var(--glass-card);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border-glass);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.45),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      padding: 22px;
+      min-width: 0;
+    }
+
+    @media (max-width: 540px) {
+      .glass-panel-card {
+        padding: 18px 15px;
+      }
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .panel-title {
+      font-size: 1.06rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .matrix-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: #050506;
+      color: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    /* Quick Category Chips & Stock Stepper */
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .quick-chip {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(255, 255, 255, 0.74);
+      font-family: inherit;
+      font-size: 0.7rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .quick-chip:hover,
+    .quick-chip.selected {
+      background: #050506;
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.58);
+    }
+
+    .stepper-row {
+      display: grid;
+      grid-template-columns: 40px 1fr 40px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .step-circle-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border-input);
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .step-circle-btn:hover {
+      background: #050506;
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+
+    .form-btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    /* ==========================================
+       STOCK STATUS BADGES (Stok Aman, Menipis, Habis)
+    ========================================== */
+    .stock-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .stock-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .status-aman {
+      background: rgba(255, 255, 255, 0.09);
+      color: #e5e7eb;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .status-aman .stock-status-dot {
+      background: #a7f3d0;
+      box-shadow: 0 0 6px rgba(167, 243, 208, 0.65);
+    }
+
+    .status-menipis {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.36);
+    }
+
+    .status-menipis .stock-status-dot {
+      background: #fbbf24;
+      box-shadow: 0 0 6px rgba(251, 191, 36, 0.75);
+    }
+
+    .status-habis {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.4);
+    }
+
+    .status-habis .stock-status-dot {
+      background: #f87171;
+      box-shadow: 0 0 6px rgba(248, 113, 113, 0.8);
+    }
+
+    /* ==========================================
+       CATALOG TOOLBAR, STOCK FILTER TABS & CATEGORY PILLS
+    ========================================== */
+    .catalog-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+    }
+
+    .search-pill {
+      height: 36px;
+      padding: 0 14px 0 34px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-input);
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.8rem;
+      width: 195px;
+      transition: all 0.2s ease;
+    }
+
+    .search-pill::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .search-pill:focus {
+      outline: none;
+      width: 225px;
+      border-color: rgba(255, 255, 255, 0.68);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    @media (max-width: 640px) {
+      .search-wrap,
+      .search-pill,
+      .search-pill:focus {
+        width: 100%;
+      }
+      .toolbar-right {
+        width: 100%;
+      }
+    }
+
+    .search-svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      color: rgba(255, 255, 255, 0.48);
+      pointer-events: none;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.38);
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.62);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .view-btn.active {
+      background: #ffffff;
+      color: #050506;
+    }
+
+    /* Stock Status Filter Tabs Row + Category Pills Row */
+    .filters-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-row-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--ink-muted);
+      min-width: 68px;
+    }
+
+    .stock-tab-pill,
+    .cat-filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(255, 255, 255, 0.74);
+      font-family: inherit;
+      font-size: 0.73rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .stock-tab-pill:hover,
+    .cat-filter-pill:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .stock-tab-pill.active {
+      background: #ffffff;
+      color: #050506;
+      border-color: #ffffff;
+      font-weight: 600;
+    }
+
+    .stock-tab-pill.active .pill-num {
+      background: rgba(5, 5, 6, 0.14);
+      color: #050506;
+    }
+
+    .cat-filter-pill.active {
+      background: #050506;
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.58);
+      font-weight: 600;
+    }
+
+    .pill-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    /* Smoked-Glass Product Table */
+    .table-container {
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(10, 11, 13, 0.52);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 12px 14px;
+      font-size: 0.69rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: rgba(255, 255, 255, 0.58);
+      background: rgba(0, 0, 0, 0.36);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    thead th.sortable {
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    thead th.sortable:hover,
+    thead th.sorted {
+      color: #ffffff;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      transition: background 0.16s ease;
+      animation: formFade 0.26s ease both;
+    }
+
+    tbody tr.flash-row {
+      animation: flashGlass 1s ease-out;
+    }
+
+    @keyframes flashGlass {
+      0% { background: rgba(255, 255, 255, 0.22); }
+      100% { background: transparent; }
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    tbody td {
+      padding: 13px 14px;
+      vertical-align: middle;
+    }
+
+    .prod-title {
+      font-weight: 600;
+      color: #ffffff;
+      display: block;
+    }
+
+    .prod-sub {
+      font-size: 0.71rem;
+      color: rgba(255, 255, 255, 0.44);
+    }
+
+    .cat-badge {
+      display: inline-flex;
+      padding: 3px 11px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.72rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .price-text {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      color: #ffffff;
+    }
+
+    .stock-cell-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+    }
+
+    .stock-num-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .inline-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 5px;
+      border-radius: var(--radius-pill);
+      background: rgba(0, 0, 0, 0.44);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .mini-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.13);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover:not(:disabled) {
+      background: #ffffff;
+      color: #050506;
+    }
+
+    .mini-btn:disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
+    }
+
+    .stock-val {
+      min-width: 22px;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Complete Row Action Column (Quick Stock +/- + Edit + Hapus) */
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .act-btn {
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .act-edit {
+      background: #050506;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .act-edit:hover {
+      background: #ffffff;
+      color: #050506;
+    }
+
+    .act-del {
+      background: transparent;
+      color: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .act-del:hover {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+    }
+
+    /* Grid Cards View */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .prod-glass-tile {
+      position: relative;
+      border-radius: 16px;
+      padding: 18px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(8, 9, 11, 0.8) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 205px;
+      transition: transform 0.22s ease, border-color 0.22s ease;
+      animation: formFade 0.3s ease both;
+    }
+
+    .prod-glass-tile:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .tile-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tile-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 44px 16px;
+      color: rgba(255, 255, 255, 0.48);
+      font-size: 0.86rem;
+    }
+
+    /* ==========================================
+       MODALS (Edit Produk, Konfirmasi Hapus, Riwayat Stok)
+    ========================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 4, 6, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 140;
+      overflow-y: auto;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      border-radius: 18px;
+      padding: 24px 26px;
+      background: rgba(34, 36, 40, 0.92);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: var(--shadow-window);
+      animation: fadeSlideDown 0.22s ease-out;
+    }
+
+    .modal-box.modal-wide {
+      max-width: 680px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-head h3 {
+      font-size: 1.12rem;
+      font-weight: 600;
+    }
+
+    .modal-close-x {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.75);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .modal-close-x:hover {
+      background: #ffffff;
+      color: #050506;
+    }
+
+    .modal-box p.modal-desc {
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+      margin-bottom: 20px;
+      line-height: 1.55;
+    }
+
+    .modal-btns {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    /* Stock History Log List inside Modal */
+    .history-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .history-list-wrap {
+      max-height: 370px;
+      overflow-y: auto;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(8, 9, 11, 0.58);
+    }
+
+    .history-item {
+      display: grid;
+      grid-template-columns: 140px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 15px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.82rem;
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    @media (max-width: 560px) {
+      .history-item {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+    }
+
+    .history-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.71rem;
+      color: var(--ink-muted);
+    }
+
+    .history-prod {
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .history-note {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--ink-soft);
+      font-weight: 400;
+    }
+
+    .history-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .log-type-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+    }
+
+    .log-masuk {
+      background: rgba(167, 243, 208, 0.13);
+      color: #a7f3d0;
+      border-color: rgba(167, 243, 208, 0.32);
+    }
+
+    .log-keluar {
+      background: rgba(248, 113, 113, 0.15);
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    .log-edit {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e5e7eb;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .log-qty {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      min-width: 78px;
+      text-align: right;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Misty Monochrome Mountain Parallax Background -->
+  <canvas id="mountainBgCanvas"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="alertContainer" class="toast-wrap hidden">
+    <div id="alertBox" class="toast">
+      <div class="toast-left">
+        <span class="toast-dot"></span>
+        <span id="alertMessage"></span>
+      </div>
+      <button id="alertCloseBtn" type="button" class="toast-close" aria-label="Tutup">&times;</button>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL 1: EDIT PRODUK
+  ========================================== -->
+  <div id="editModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:9px;">
+          <h3>Edit Data Produk</h3>
+          <span id="editModalBadge" class="matrix-badge">EDIT</span>
+        </div>
+        <button id="editModalCloseBtn" type="button" class="modal-close-x" aria-label="Tutup">&times;</button>
+      </div>
+
+      <form id="editProductForm" novalidate>
+        <input id="editProductId" type="hidden" />
+
+        <div class="glass-field">
+          <div class="glass-label-row">
+            <label for="editProductName">Nama Produk</label>
+          </div>
+          <input id="editProductName" type="text" class="pill-input" placeholder="Masukkan nama produk" required />
+        </div>
+
+        <div class="glass-field">
+          <div class="glass-label-row">
+            <label for="editProductCategory">Kategori</label>
+            <span style="font-size:0.68rem; color:rgba(255,255,255,0.48);">Pilih / ketik</span>
+          </div>
+          <input id="editProductCategory" type="text" class="pill-input" placeholder="Masukkan kategori" required />
+          <div id="editQuickCategoryChips" class="quick-chips">
+            <button type="button" class="quick-chip" data-chip="Elektronik">Elektronik</button>
+            <button type="button" class="quick-chip" data-chip="Aksesoris">Aksesoris</button>
+            <button type="button" class="quick-chip" data-chip="Audio">Audio</button>
+            <button type="button" class="quick-chip" data-chip="Workspace">Workspace</button>
+          </div>
+        </div>
+
+        <div class="glass-field">
+          <div class="glass-label-row">
+            <label for="editProductPrice">Harga (Rp)</label>
+            <span id="editPricePreview" style="font-size:0.72rem; color:rgba(255,255,255,0.8); font-weight:600;">Rp 0</span>
+          </div>
+          <input id="editProductPrice" type="number" min="0" step="1" class="pill-input" placeholder="0" required />
+        </div>
+
+        <div class="glass-field">
+          <div class="glass-label-row">
+            <label for="editProductStock">Jumlah Stok</label>
+            <span id="editStockStatusPreview"></span>
+          </div>
+          <div class="stepper-row">
+            <button id="editStepDownBtn" type="button" class="step-circle-btn" aria-label="Kurangi stok">−</button>
+            <input id="editProductStock" type="number" min="0" step="1" class="pill-input" style="text-align:center; font-weight:600;" value="0" required />
+            <button id="editStepUpBtn" type="button" class="step-circle-btn" aria-label="Tambah stok">+</button>
+          </div>
+        </div>
+
+        <div id="editFormError" class="field-error-msg hidden"></div>
+
+        <div class="modal-btns">
+          <button id="editCancelBtn" type="button" class="glass-pill-btn">Batal</button>
+          <button id="editSubmitBtn" type="submit" class="glass-pill-btn solid-dark">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL 2: KONFIRMASI HAPUS PRODUK
+  ========================================== -->
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Konfirmasi Hapus Produk</h3>
+        <button id="confirmCloseXBtn" type="button" class="modal-close-x" aria-label="Tutup">&times;</button>
+      </div>
+      <p id="confirmMessage" class="modal-desc">Apakah Anda yakin ingin menghapus produk ini?</p>
+      <div class="modal-btns">
+        <button id="confirmCancelBtn" type="button" class="glass-pill-btn">Batal</button>
+        <button id="confirmOkBtn" type="button" class="glass-pill-btn solid-dark">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL 3: RIWAYAT / LOG AKTIVITAS & MUTASI STOK
+  ========================================== -->
+  <div id="historyModal" class="modal-backdrop hidden">
+    <div class="modal-box modal-wide">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <h3>Riwayat Aktivitas &amp; Mutasi Stok</h3>
+          <span id="historyTotalBadge" class="matrix-badge">0 LOG</span>
+        </div>
+        <button id="historyCloseBtn" type="button" class="modal-close-x" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div class="history-toolbar">
+        <div id="historyFilterBar" class="filter-row">
+          <button type="button" class="stock-tab-pill active" data-log-filter="ALL">Semua</button>
+          <button type="button" class="stock-tab-pill" data-log-filter="masuk">Masuk</button>
+          <button type="button" class="stock-tab-pill" data-log-filter="keluar">Keluar</button>
+          <button type="button" class="stock-tab-pill" data-log-filter="edit">Edit</button>
+        </div>
+        <button id="refreshLogsBtn" type="button" class="glass-pill-btn" style="padding:6px 12px; font-size:0.73rem;">↻ Segarkan</button>
+      </div>
+
+      <div id="historyListContainer" class="history-list-wrap">
+        <div class="empty-state">Belum ada riwayat perubahan stok.</div>
+      </div>
+
+      <div class="modal-btns">
+        <button id="historyDoneBtn" type="button" class="glass-pill-btn solid-dark">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- ==========================================
+         AUTH SCREEN (Frosted Glass + Dot-Matrix Cat)
+    ========================================== -->
+    <main id="authSection" class="auth-screen">
+      <div class="auth-card">
+        <div class="auth-left">
+          <div class="auth-form-inner">
+            <h1 id="authTitle" class="auth-title">Masuk</h1>
+            <p id="authSubtitle" class="auth-subtitle">Lanjutkan untuk mengakses panel produk Anda</p>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="form-anim">
+              <div class="glass-field">
+                <div class="glass-label-row">
+                  <label for="loginEmail">Email</label>
+                </div>
+                <div class="pill-input-wrap">
+                  <input id="loginEmail" type="email" class="pill-input" placeholder="Masukkan email Anda" required />
+                </div>
+              </div>
+
+              <div class="glass-field">
+                <div class="glass-label-row">
+                  <label for="loginPassword">Password</label>
+                  <button id="quickToRegHint" type="button" class="glass-label-hint">Buat akun?</button>
+                </div>
+                <div class="pill-input-wrap">
+                  <input id="loginPassword" type="password" class="pill-input with-icon" placeholder="Masukkan password" required />
+                  <button type="button" class="eye-btn" data-eye="loginPassword" aria-label="Tampilkan password">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <button id="loginSubmitBtn" type="submit" class="black-pill-btn">Masuk</button>
+
+              <div class="auth-switch-footer">
+                <div>Belum punya akun?</div>
+                <button id="goRegisterBtn" type="button" class="auth-switch-link">Daftar sekarang</button>
+              </div>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="form-anim hidden">
+              <div class="glass-field">
+                <div class="glass-label-row">
+                  <label for="regName">Nama Lengkap</label>
+                </div>
+                <div class="pill-input-wrap">
+                  <input id="regName" type="text" class="pill-input" placeholder="Masukkan nama lengkap" required />
+                </div>
+              </div>
+
+              <div class="glass-field">
+                <div class="glass-label-row">
+                  <label for="regEmail">Email</label>
+                </div>
+                <div class="pill-input-wrap">
+                  <input id="regEmail" type="email" class="pill-input" placeholder="Masukkan email Anda" required />
+                </div>
+              </div>
+
+              <div class="glass-field">
+                <div class="glass-label-row">
+                  <label for="regPassword">Password</label>
+                  <span style="font-size:0.68rem; color:rgba(255,255,255,0.5);">Min. 6 karakter</span>
+                </div>
+                <div class="pill-input-wrap">
+                  <input id="regPassword" type="password" class="pill-input with-icon" placeholder="Minimal 6 karakter" minlength="6" required />
+                  <button type="button" class="eye-btn" data-eye="regPassword" aria-label="Tampilkan password">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <button id="registerSubmitBtn" type="submit" class="black-pill-btn">Daftar</button>
+
+              <div class="auth-switch-footer">
+                <div>Sudah punya akun?</div>
+                <button id="goLoginBtn" type="button" class="auth-switch-link">Masuk di sini</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="auth-right-matrix" id="authCatArea" title="Gerakkan kursor atau klik untuk berinteraksi">
+          <span class="matrix-caption">DOT · MATRIX</span>
+          <canvas id="authCatCanvas"></canvas>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==========================================
+         DASHBOARD SCREEN — PANEL MANAJEMEN PRODUK
+    ========================================== -->
+    <section id="dashboardSection" class="dashboard-wrap hidden">
+      <!-- Top Header Window -->
+      <header class="dash-hero-card">
+        <div class="dash-hero-left">
+          <div class="dash-topbar">
+            <div class="user-pill">
+              <span class="status-led"></span>
+              <strong id="navUserName">-</strong>
+              <span id="navUserEmail" class="user-email-span">-</span>
+            </div>
+
+            <div class="dash-hero-actions">
+              <button id="openHistoryHeroBtn" type="button" class="glass-pill-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <polyline points="12 7 12 12 15.5 14"></polyline>
+                </svg>
+                Riwayat Stok
+                <span id="heroLogCount" class="count-chip">0</span>
+              </button>
+              <button id="focusFormBtn" type="button" class="glass-pill-btn solid-dark">+ Produk Baru</button>
+              <button id="logoutBtn" type="button" class="glass-pill-btn">Logout</button>
+            </div>
+          </div>
+
+          <div class="dash-title-block">
+            <h1>Panel Manajemen Produk</h1>
+            <p>Kelola katalog, indikator stok otomatis, riwayat mutasi, dan ekspor data secara real-time dengan sesi JWT.</p>
+          </div>
+        </div>
+
+        <div class="dash-hero-matrix" id="dashCatArea" title="Klik untuk efek matriks">
+          <canvas id="dashCatCanvas"></canvas>
+        </div>
+      </header>
+
+      <!-- 4 Smoked-Glass Stat Cards -->
+      <div class="stats-grid">
+        <div class="stat-glass-card">
+          <div class="stat-label">Total Produk</div>
+          <div id="statTotalProducts" class="stat-val">0</div>
+          <div id="statHealthSub" class="stat-sub">Memantau status katalog</div>
+        </div>
+        <div class="stat-glass-card">
+          <div class="stat-label">Total Unit Stok</div>
+          <div id="statTotalStock" class="stat-val">0</div>
+          <div id="statLowSub" class="stat-sub">0 menipis · 0 habis</div>
+        </div>
+        <div class="stat-glass-card">
+          <div class="stat-label">Kategori Aktif</div>
+          <div id="statTotalCategories" class="stat-val">0</div>
+          <div class="stat-sub">Klasifikasi produk</div>
+        </div>
+        <div class="stat-glass-card">
+          <div class="stat-label">Nilai Inventori</div>
+          <div id="statTotalValue" class="stat-val">Rp 0</div>
+          <div class="stat-sub">Estimasi nilai stok</div>
+        </div>
+      </div>
+
+      <!-- Main Workspace: Add Form + Catalog -->
+      <div class="crud-grid">
+        <!-- Left: Smoked-Glass Add Product Form -->
+        <div id="formCardBox" class="glass-panel-card">
+          <div class="panel-header">
+            <h3 class="panel-title">Tambah Produk Baru</h3>
+            <span class="matrix-badge">CREATE</span>
+          </div>
+
+          <form id="productForm" novalidate>
+            <div class="glass-field">
+              <div class="glass-label-row">
+                <label for="productName">Nama Produk</label>
+              </div>
+              <input id="productName" type="text" class="pill-input" placeholder="Contoh: Mechanical Keyboard" required />
+            </div>
+
+            <div class="glass-field">
+              <div class="glass-label-row">
+                <label for="productCategory">Kategori</label>
+                <span style="font-size:0.68rem; color:rgba(255,255,255,0.48);">Pilih / ketik</span>
+              </div>
+              <input id="productCategory" type="text" class="pill-input" placeholder="Contoh: Elektronik" required />
+              <div id="quickCategoryChips" class="quick-chips">
+                <button type="button" class="quick-chip" data-chip="Elektronik">Elektronik</button>
+                <button type="button" class="quick-chip" data-chip="Aksesoris">Aksesoris</button>
+                <button type="button" class="quick-chip" data-chip="Audio">Audio</button>
+                <button type="button" class="quick-chip" data-chip="Workspace">Workspace</button>
+              </div>
+            </div>
+
+            <div class="glass-field">
+              <div class="glass-label-row">
+                <label for="productPrice">Harga (Rp)</label>
+                <span id="pricePreview" style="font-size:0.72rem; color:rgba(255,255,255,0.78); font-weight:600;">Rp 0</span>
+              </div>
+              <input id="productPrice" type="number" min="0" step="1" class="pill-input" placeholder="Contoh: 750000" required />
+            </div>
+
+            <div class="glass-field">
+              <div class="glass-label-row">
+                <label for="productStock">Jumlah Stok</label>
+                <span id="addStockStatusPreview"></span>
+              </div>
+              <div class="stepper-row">
+                <button id="stepDownBtn" type="button" class="step-circle-btn" aria-label="Kurangi stok">−</button>
+                <input id="productStock" type="number" min="0" step="1" class="pill-input" style="text-align:center; font-weight:600;" value="10" required />
+                <button id="stepUpBtn" type="button" class="step-circle-btn" aria-label="Tambah stok">+</button>
+              </div>
+            </div>
+
+            <div id="addFormError" class="field-error-msg hidden"></div>
+
+            <div class="form-btn-row">
+              <button id="productSubmitBtn" type="submit" class="black-pill-btn" style="margin-top:0;">Simpan Produk</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Right: Smoked-Glass Catalog -->
+        <div class="glass-panel-card">
+          <div class="catalog-toolbar">
+            <div class="toolbar-left">
+              <h3 class="panel-title">Daftar Produk</h3>
+              <span id="visibleCountBadge" class="matrix-badge">0 ITEM</span>
+            </div>
+
+            <div class="toolbar-right">
+              <div class="search-wrap">
+                <svg class="search-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                </svg>
+                <input id="searchInput" type="search" class="search-pill" placeholder="Cari nama / kategori..." />
+              </div>
+
+              <div class="view-toggle">
+                <button id="viewTableBtn" type="button" class="view-btn active">Tabel</button>
+                <button id="viewGridBtn" type="button" class="view-btn">Grid</button>
+              </div>
+
+              <button id="openHistoryToolbarBtn" type="button" class="glass-pill-btn" style="height:36px; padding:0 13px;" title="Lihat riwayat aktivitas & mutasi stok">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <polyline points="12 7 12 12 15.5 14"></polyline>
+                </svg>
+                Riwayat Stok
+              </button>
+
+              <button id="exportCsvBtn" type="button" class="glass-pill-btn solid-dark" style="height:36px; padding:0 14px;" title="Unduh daftar produk yang sedang tampil ke CSV">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Export CSV
+              </button>
+
+              <button id="refreshBtn" type="button" class="glass-pill-btn" style="height:36px; padding:0 12px;" title="Muat ulang data">↻</button>
+            </div>
+          </div>
+
+          <!-- Dual Filter Stack: Stock Status Tabs + Category Filter Pills -->
+          <div class="filters-stack">
+            <div id="stockFilterBar" class="filter-row">
+              <span class="filter-row-label">Stok</span>
+              <button type="button" class="stock-tab-pill active" data-stock-filter="ALL">
+                Semua <span id="cntStockAll" class="pill-num">0</span>
+              </button>
+              <button type="button" class="stock-tab-pill" data-stock-filter="SAFE">
+                Stok Aman <span id="cntStockSafe" class="pill-num">0</span>
+              </button>
+              <button type="button" class="stock-tab-pill" data-stock-filter="LOW">
+                Stok Menipis <span id="cntStockLow" class="pill-num">0</span>
+              </button>
+              <button type="button" class="stock-tab-pill" data-stock-filter="EMPTY">
+                Habis <span id="cntStockEmpty" class="pill-num">0</span>
+              </button>
+            </div>
+
+            <div class="filter-row">
+              <span class="filter-row-label">Kategori</span>
+              <div id="categoryFilterBar" style="display:flex; gap:7px; flex-wrap:wrap; flex:1;">
+                <button type="button" class="cat-filter-pill active" data-category="ALL">Semua</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Table Mode -->
+          <div id="tableViewWrap" class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th class="sortable" data-sort="name">Nama Produk <span class="sort-arrow">↕</span></th>
+                  <th class="sortable" data-sort="category">Kategori <span class="sort-arrow">↕</span></th>
+                  <th class="sortable" data-sort="price">Harga <span class="sort-arrow">↕</span></th>
+                  <th class="sortable" data-sort="stock">Stok &amp; Status <span class="sort-arrow">↕</span></th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="productTableBody">
+                <tr>
+                  <td colspan="6" class="empty-state">Memuat data produk...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Grid Mode -->
+          <div id="gridViewWrap" class="cards-grid hidden"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const TOKEN_KEY = 'pc_jwt_token';
+    const USER_KEY = 'pc_user_data';
+    const LOCAL_LOGS_KEY = 'pc_stock_logs_fallback';
+
+    // Shared Pointer & Cat Interaction State
+    const pointer = {
+      x: window.innerWidth * 0.5,
+      y: window.innerHeight * 0.5,
+      nx: 0,
+      ny: 0,
+      smoothX: 0,
+      smoothY: 0
+    };
+
+    const catState = {
+      isPasswordFocused: false,
+      blinkValue: 0,
+      nextBlinkAt: performance.now() + 2600,
+      pulseWave: -999,
+      pulseOrigin: { x: 0.5, y: 0.5 }
+    };
+
+    window.addEventListener('pointermove', (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.nx = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2;
+      pointer.ny = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2;
+    });
+
+    // ====================================================
+    // 1. MISTY MONOCHROME MOUNTAIN PARALLAX BACKGROUND
+    // ====================================================
+    (function initMistyMountains() {
+      const canvas = document.getElementById('mountainBgCanvas');
+      const ctx = canvas.getContext('2d');
+      let w = 0;
+      let h = 0;
+
+      function ridgeNoise(x, seed) {
+        return (
+          Math.sin(x * 1.15 + seed) * 0.45 +
+          Math.sin(x * 2.45 - seed * 1.7) * 0.26 +
+          Math.sin(x * 5.1 + seed * 2.3) * 0.13 +
+          Math.cos(x * 9.7 + seed * 3.1) * 0.06
+        );
+      }
+
+      const layers = [
+        { baseY: 0.34, amp: 0.15, freq: 0.0021, seed: 1.2, parallax: 10, topCol: '#696c71', botCol: '#55585d', mistAlpha: 0.24 },
+        { baseY: 0.46, amp: 0.14, freq: 0.0025, seed: 2.9, parallax: 20, topCol: '#4c4f53', botCol: '#393b3f', mistAlpha: 0.20 },
+        { baseY: 0.58, amp: 0.13, freq: 0.0029, seed: 4.7, parallax: 32, topCol: '#313337', botCol: '#222427', mistAlpha: 0.16 },
+        { baseY: 0.71, amp: 0.11, freq: 0.0033, seed: 6.4, parallax: 46, topCol: '#1b1c1f', botCol: '#111214', mistAlpha: 0.11 },
+        { baseY: 0.85, amp: 0.09, freq: 0.0038, seed: 8.1, parallax: 62, topCol: '#0c0d0f', botCol: '#050506', mistAlpha: 0.0 }
+      ];
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function renderMountains(now) {
+        const t = now * 0.001;
+        pointer.smoothX += (pointer.nx - pointer.smoothX) * 0.05;
+        pointer.smoothY += (pointer.ny - pointer.smoothY) * 0.05;
+
+        const sky = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+        sky.addColorStop(0, '#999da2');
+        sky.addColorStop(0.45, '#7c8085');
+        sky.addColorStop(1, '#585b60');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+
+        const sunGlow = ctx.createRadialGradient(
+          w * (0.25 - pointer.smoothX * 0.03),
+          h * 0.18,
+          10,
+          w * 0.3,
+          h * 0.25,
+          w * 0.65
+        );
+        sunGlow.addColorStop(0, 'rgba(235, 238, 242, 0.28)');
+        sunGlow.addColorStop(1, 'rgba(235, 238, 242, 0)');
+        ctx.fillStyle = sunGlow;
+        ctx.fillRect(0, 0, w, h);
+
+        layers.forEach((layer, idx) => {
+          const shiftX = pointer.smoothX * layer.parallax;
+          const shiftY = pointer.smoothY * (layer.parallax * 0.32);
+
+          ctx.beginPath();
+          ctx.moveTo(-20, h + 20);
+          for (let x = -20; x <= w + 24; x += 14) {
+            const nx = (x + shiftX) * layer.freq;
+            const valleyBowl = Math.pow((x / Math.max(w, 1) - 0.5) * 2.0, 2) * (h * 0.14);
+            const y =
+              h * layer.baseY +
+              shiftY -
+              valleyBowl +
+              ridgeNoise(nx, layer.seed) * (h * layer.amp);
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(w + 24, h + 20);
+          ctx.closePath();
+
+          const grad = ctx.createLinearGradient(0, h * (layer.baseY - 0.18), 0, h);
+          grad.addColorStop(0, layer.topCol);
+          grad.addColorStop(1, layer.botCol);
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          if (layer.mistAlpha > 0) {
+            const mistY = h * (layer.baseY + 0.03) + shiftY;
+            const mistGrad = ctx.createLinearGradient(0, mistY - h * 0.09, 0, mistY + h * 0.11);
+            const pulse = 0.85 + 0.15 * Math.sin(t * 0.6 + idx);
+            mistGrad.addColorStop(0, 'rgba(220, 224, 228, 0)');
+            mistGrad.addColorStop(0.5, `rgba(210, 214, 220, ${(layer.mistAlpha * pulse).toFixed(3)})`);
+            mistGrad.addColorStop(1, 'rgba(210, 214, 220, 0)');
+            ctx.fillStyle = mistGrad;
+            ctx.fillRect(0, mistY - h * 0.1, w, h * 0.22);
+          }
+        });
+
+        requestAnimationFrame(renderMountains);
+      }
+      requestAnimationFrame(renderMountains);
+    })();
+
+    // ====================================================
+    // 2. INTERACTIVE HALFTONE DOT-MATRIX CAT ENGINE
+    // ====================================================
+    function hash2D(ix, iy) {
+      const n = Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453123;
+      return n - Math.floor(n);
+    }
+
+    function signTri(px, py, x1, y1, x2, y2) {
+      return (px - x2) * (y1 - y2) - (x1 - x2) * (py - y2);
+    }
+
+    function pointInTriangle(px, py, x1, y1, x2, y2, x3, y3) {
+      const d1 = signTri(px, py, x1, y1, x2, y2);
+      const d2 = signTri(px, py, x2, y2, x3, y3);
+      const d3 = signTri(px, py, x3, y3, x1, y1);
+      const hasNeg = (d1 < 0) || (d2 < 0) || (d3 < 0);
+      const hasPos = (d1 > 0) || (d2 > 0) || (d3 > 0);
+      return !(hasNeg && hasPos);
+    }
+
+    function distToSegment(px, py, ax, ay, bx, by) {
+      const vx = bx - ax;
+      const vy = by - ay;
+      const wx = px - ax;
+      const wy = py - ay;
+      const c1 = vx * wx + vy * wy;
+      if (c1 <= 0) return Math.hypot(px - ax, py - ay);
+      const c2 = vx * vx + vy * vy;
+      if (c2 <= c1) return Math.hypot(px - bx, py - by);
+      const b = c1 / c2;
+      return Math.hypot(px - (ax + b * vx), py - (ay + b * vy));
+    }
+
+    function attachDotMatrixCat(canvasId, containerId, pitch = 5.6) {
+      const canvas = document.getElementById(canvasId);
+      const area = document.getElementById(containerId);
+      if (!canvas || !area) return null;
+      const ctx = canvas.getContext('2d');
+      let cw = 0;
+      let ch = 0;
+      const localHover = { x: -999, y: -999, active: false };
+
+      function resize() {
+        const r = area.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cw = r.width;
+        ch = r.height;
+        canvas.width = Math.floor(cw * dpr);
+        canvas.height = Math.floor(ch * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resize);
+      setTimeout(resize, 30);
+
+      area.addEventListener('pointermove', (e) => {
+        const r = area.getBoundingClientRect();
+        localHover.x = e.clientX - r.left;
+        localHover.y = e.clientY - r.top;
+        localHover.active = true;
+      });
+
+      area.addEventListener('pointerleave', () => {
+        localHover.active = false;
+      });
+
+      area.addEventListener('click', (e) => {
+        const r = area.getBoundingClientRect();
+        catState.pulseOrigin = {
+          x: (e.clientX - r.left) / Math.max(cw, 1),
+          y: (e.clientY - r.top) / Math.max(ch, 1)
+        };
+        catState.pulseWave = performance.now();
+        catState.nextBlinkAt = performance.now();
+      });
+
+      return function drawCat(now) {
+        if (canvas.offsetParent === null) return;
+        if (!cw || !ch) resize();
+        if (!cw || !ch) return;
+
+        ctx.clearRect(0, 0, cw, ch);
+
+        const cols = Math.floor(cw / pitch);
+        const rows = Math.floor(ch / pitch);
+        const scale = Math.min(cw * 0.88, ch * 0.92);
+        const cx = cw * 0.50 + pointer.smoothX * 6;
+        const cy = ch * 0.54 + pointer.smoothY * 4;
+
+        const gazeX = pointer.smoothX * 0.032;
+        const gazeY = pointer.smoothY * 0.024;
+        const closedness = catState.isPasswordFocused ? 1.0 : catState.blinkValue;
+        const waveElapsed = (now - catState.pulseWave) * 0.0024;
+
+        for (let r = 0; r < rows; r++) {
+          const py = r * pitch + pitch * 0.5;
+          for (let c = 0; c < cols; c++) {
+            const px = c * pitch + pitch * 0.5;
+            const xNormScreen = px / cw;
+            if (xNormScreen < 0.05) continue;
+
+            const nx = (px - cx) / (scale * 0.5);
+            const ny = (py - cy) / (scale * 0.5);
+
+            let lum = 0.042 * Math.min(1, (xNormScreen - 0.05) * 3.2);
+
+            const cheekBulge = 1.0 + 0.14 * Math.exp(-Math.pow((ny - 0.14) / 0.24, 2));
+            const headDist = Math.hypot(nx / (0.55 * cheekBulge), (ny - 0.05) / 0.45);
+            const inHead = headDist <= 1.0;
+
+            const bodyHalfW = 0.49 + 0.08 * Math.max(0, ny - 0.35);
+            const inBody = ny > 0.26 && ny < 1.25 && Math.abs(nx) < bodyHalfW;
+
+            const inLeftEar = pointInTriangle(nx, ny, -0.53, -0.10, -0.43, -0.85, -0.10, -0.34);
+            const inRightEar = pointInTriangle(nx, ny, 0.10, -0.34, 0.43, -0.85, 0.53, -0.10);
+            const inLeftInner = pointInTriangle(nx, ny, -0.45, -0.18, -0.40, -0.68, -0.19, -0.33);
+            const inRightInner = pointInTriangle(nx, ny, 0.19, -0.33, 0.40, -0.68, 0.45, -0.18);
+
+            const insideCat = inHead || inBody || inLeftEar || inRightEar;
+
+            if (insideCat) {
+              let fur = 0.36 + 0.24 * nx - 0.10 * ny;
+              if (inLeftEar || inRightEar) fur += 0.14;
+              if (inLeftInner || inRightInner) fur *= 0.42;
+
+              const foreheadGlow = Math.exp(-(nx * nx * 4.5 + Math.pow(ny + 0.16, 2) * 9.0));
+              fur += foreheadGlow * 0.18;
+
+              const streakDist = distToSegment(nx, ny, 0.02, 0.26, 0.32, 0.62);
+              if (streakDist < 0.042) {
+                fur += (1.0 - streakDist / 0.042) * 0.38;
+              }
+
+              if (pointInTriangle(nx, ny, -0.055, 0.16, 0.055, 0.16, 0.0, 0.23)) {
+                fur = 0.15;
+              }
+
+              const eyeY = 0.04;
+              const leftEyeD = Math.hypot((nx + 0.22) / 0.105, (ny - eyeY) / (0.078 * (1.0 - closedness * 0.82)));
+              const rightEyeD = Math.hypot((nx - 0.22) / 0.105, (ny - eyeY) / (0.078 * (1.0 - closedness * 0.82)));
+
+              if (closedness > 0.72) {
+                const leftSquint = distToSegment(nx, ny, -0.31, eyeY + 0.01, -0.13, eyeY + 0.01);
+                const rightSquint = distToSegment(nx, ny, 0.13, eyeY + 0.01, 0.31, eyeY + 0.01);
+                if (leftSquint < 0.026 || rightSquint < 0.026) {
+                  fur = 0.82;
+                } else if (Math.hypot(nx + 0.22, ny - eyeY) < 0.11 || Math.hypot(nx - 0.22, ny - eyeY) < 0.11) {
+                  fur *= 0.45;
+                }
+              } else {
+                if (leftEyeD < 1.0) {
+                  fur = 0.06;
+                  const specL = Math.hypot(nx + 0.22 - gazeX - 0.025, ny - eyeY - gazeY + 0.018);
+                  const irisL = Math.hypot(nx + 0.22 - gazeX, ny - eyeY - gazeY);
+                  if (specL < 0.034) fur = 0.96;
+                  else if (irisL < 0.055) fur = 0.42;
+                }
+                if (rightEyeD < 1.0) {
+                  fur = 0.06;
+                  const specR = Math.hypot(nx - 0.22 - gazeX - 0.025, ny - eyeY - gazeY + 0.018);
+                  const irisR = Math.hypot(nx - 0.22 - gazeX, ny - eyeY - gazeY);
+                  if (specR < 0.034) fur = 0.96;
+                  else if (irisR < 0.055) fur = 0.46;
+                }
+              }
+
+              const rand = hash2D(c, r);
+              const dissolveThreshold = (-0.04 - nx) * 1.45;
+              if (nx < -0.04 && rand < dissolveThreshold) {
+                fur *= 0.14;
+              } else if (nx < 0.12) {
+                fur *= 0.78 + 0.28 * ((c + r) % 2);
+              }
+
+              lum = Math.max(lum, Math.min(0.95, fur));
+            } else {
+              const rand = hash2D(c, r);
+              const nearLeft = nx > -0.78 && nx < -0.35 && ny > -0.55 && ny < 0.85;
+              if (nearLeft && rand > 0.91) {
+                const twinkle = 0.5 + 0.5 * Math.sin(now * 0.002 + rand * 20.0);
+                lum = Math.max(lum, 0.22 * twinkle);
+              }
+            }
+
+            const w1 = distToSegment(nx, ny, 0.36, 0.13, 0.94, 0.08);
+            const w2 = distToSegment(nx, ny, 0.38, 0.19, 0.98, 0.19);
+            const w3 = distToSegment(nx, ny, 0.37, 0.25, 0.95, 0.31);
+            const w4 = distToSegment(nx, ny, 0.34, 0.30, 0.86, 0.42);
+            if (Math.min(w1, w2, w3, w4) < 0.019) {
+              lum = Math.max(lum, 0.44);
+            }
+
+            if (localHover.active) {
+              const dMouse = Math.hypot(px - localHover.x, py - localHover.y);
+              if (dMouse < 78) lum += (1.0 - dMouse / 78) * 0.28;
+            }
+
+            if (waveElapsed > 0 && waveElapsed < 1.8) {
+              const dPulse = Math.hypot(px / cw - catState.pulseOrigin.x, py / ch - catState.pulseOrigin.y);
+              const ring = Math.abs(dPulse - waveElapsed * 0.65);
+              if (ring < 0.055) {
+                lum += (1.0 - ring / 0.055) * (1.0 - waveElapsed / 1.8) * 0.55;
+              }
+            }
+
+            lum = Math.min(1.0, Math.max(0.0, lum));
+            if (lum <= 0.018) continue;
+
+            const radius = Math.max(0.75, Math.min(pitch * 0.41, pitch * (0.17 + lum * 0.27)));
+            ctx.fillStyle = `rgba(235, 238, 244, ${lum.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(px, py, radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      };
+    }
+
+    const drawAuthCat = attachDotMatrixCat('authCatCanvas', 'authCatArea', 5.6);
+    const drawDashCat = attachDotMatrixCat('dashCatCanvas', 'dashCatArea', 4.6);
+
+    function animateMatrixLoop(now) {
+      if (now >= catState.nextBlinkAt) {
+        const dt = now - catState.nextBlinkAt;
+        if (dt < 170) {
+          catState.blinkValue = Math.sin((dt / 170) * Math.PI);
+        } else {
+          catState.blinkValue = 0;
+          catState.nextBlinkAt = now + 2600 + Math.random() * 2800;
+        }
+      }
+
+      if (drawAuthCat) drawAuthCat(now);
+      if (drawDashCat) drawDashCat(now);
+      requestAnimationFrame(animateMatrixLoop);
+    }
+    requestAnimationFrame(animateMatrixLoop);
+
+    ['loginPassword', 'regPassword'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('focus', () => { catState.isPasswordFocused = true; });
+      el.addEventListener('blur', () => { catState.isPasswordFocused = false; });
+    });
+
+    // ====================================================
+    // 3. STATE MANAGEMENT, JWT AUTH & PRODUCT OPERATIONS
+    // ====================================================
+    const navUserName = document.getElementById('navUserName');
+    const navUserEmail = document.getElementById('navUserEmail');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    const alertContainer = document.getElementById('alertContainer');
+    const alertBox = document.getElementById('alertBox');
+    const alertMessage = document.getElementById('alertMessage');
+    const alertCloseBtn = document.getElementById('alertCloseBtn');
+
+    // Modals
+    const editModal = document.getElementById('editModal');
+    const editModalBadge = document.getElementById('editModalBadge');
+    const editModalCloseBtn = document.getElementById('editModalCloseBtn');
+    const editProductForm = document.getElementById('editProductForm');
+    const editProductIdInput = document.getElementById('editProductId');
+    const editProductNameInput = document.getElementById('editProductName');
+    const editProductCategoryInput = document.getElementById('editProductCategory');
+    const editQuickCategoryChips = document.getElementById('editQuickCategoryChips');
+    const editProductPriceInput = document.getElementById('editProductPrice');
+    const editPricePreview = document.getElementById('editPricePreview');
+    const editProductStockInput = document.getElementById('editProductStock');
+    const editStockStatusPreview = document.getElementById('editStockStatusPreview');
+    const editStepDownBtn = document.getElementById('editStepDownBtn');
+    const editStepUpBtn = document.getElementById('editStepUpBtn');
+    const editFormError = document.getElementById('editFormError');
+    const editCancelBtn = document.getElementById('editCancelBtn');
+    const editSubmitBtn = document.getElementById('editSubmitBtn');
+
+    const confirmModal = document.getElementById('confirmModal');
+    const confirmMessage = document.getElementById('confirmMessage');
+    const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+    const confirmCloseXBtn = document.getElementById('confirmCloseXBtn');
+    const confirmOkBtn = document.getElementById('confirmOkBtn');
+
+    const historyModal = document.getElementById('historyModal');
+    const openHistoryHeroBtn = document.getElementById('openHistoryHeroBtn');
+    const openHistoryToolbarBtn = document.getElementById('openHistoryToolbarBtn');
+    const historyCloseBtn = document.getElementById('historyCloseBtn');
+    const historyDoneBtn = document.getElementById('historyDoneBtn');
+    const historyTotalBadge = document.getElementById('historyTotalBadge');
+    const heroLogCount = document.getElementById('heroLogCount');
+    const historyFilterBar = document.getElementById('historyFilterBar');
+    const refreshLogsBtn = document.getElementById('refreshLogsBtn');
+    const historyListContainer = document.getElementById('historyListContainer');
+
+    // Auth Elements
+    const authSection = document.getElementById('authSection');
+    const authTitle = document.getElementById('authTitle');
+    const authSubtitle = document.getElementById('authSubtitle');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const goRegisterBtn = document.getElementById('goRegisterBtn');
+    const quickToRegHint = document.getElementById('quickToRegHint');
+    const goLoginBtn = document.getElementById('goLoginBtn');
+
+    // Dashboard Elements
+    const dashboardSection = document.getElementById('dashboardSection');
+    const statTotalProducts = document.getElementById('statTotalProducts');
+    const statTotalStock = document.getElementById('statTotalStock');
+    const statTotalCategories = document.getElementById('statTotalCategories');
+    const statTotalValue = document.getElementById('statTotalValue');
+    const statHealthSub = document.getElementById('statHealthSub');
+    const statLowSub = document.getElementById('statLowSub');
+    const visibleCountBadge = document.getElementById('visibleCountBadge');
+
+    const stockFilterBar = document.getElementById('stockFilterBar');
+    const cntStockAll = document.getElementById('cntStockAll');
+    const cntStockSafe = document.getElementById('cntStockSafe');
+    const cntStockLow = document.getElementById('cntStockLow');
+    const cntStockEmpty = document.getElementById('cntStockEmpty');
+    const categoryFilterBar = document.getElementById('categoryFilterBar');
+    const focusFormBtn = document.getElementById('focusFormBtn');
+    const searchInput = document.getElementById('searchInput');
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
+
+    const viewTableBtn = document.getElementById('viewTableBtn');
+    const viewGridBtn = document.getElementById('viewGridBtn');
+    const tableViewWrap = document.getElementById('tableViewWrap');
+    const gridViewWrap = document.getElementById('gridViewWrap');
+
+    // Add Form Elements
+    const productForm = document.getElementById('productForm');
+    const productNameInput = document.getElementById('productName');
+    const productCategoryInput = document.getElementById('productCategory');
+    const quickCategoryChips = document.getElementById('quickCategoryChips');
+    const productPriceInput = document.getElementById('productPrice');
+    const pricePreview = document.getElementById('pricePreview');
+    const productStockInput = document.getElementById('productStock');
+    const addStockStatusPreview = document.getElementById('addStockStatusPreview');
+    const stepDownBtn = document.getElementById('stepDownBtn');
+    const stepUpBtn = document.getElementById('stepUpBtn');
+    const addFormError = document.getElementById('addFormError');
+    const productSubmitBtn = document.getElementById('productSubmitBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const productTableBody = document.getElementById('productTableBody');
+
+    // State
+    let productsCache = [];
+    let stockLogsCache = [];
+    let serverLogsAvailable = true;
+    let activeCategory = 'ALL';
+    let activeStockFilter = 'ALL'; // 'ALL' | 'SAFE' | 'LOW' | 'EMPTY'
+    let activeLogFilter = 'ALL';   // 'ALL' | 'masuk' | 'keluar' | 'edit'
+    let searchQuery = '';
+    let viewMode = 'table';
+    let sortField = 'newest';
+    let sortAsc = true;
+    let lastTouchedId = null;
+    let alertTimer = null;
+    let pendingDeleteResolver = null;
+    const prevStats = { products: 0, stock: 0, categories: 0, value: 0 };
+
+    // Formatters & Helpers
+    function formatRupiah(amount) {
+      return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+      }).format(Number(amount) || 0);
+    }
+
+    function formatDateTime(value) {
+      if (!value) return '-';
+      const d = new Date(value);
+      if (Number.isNaN(d.getTime())) return String(value);
+      return new Intl.DateTimeFormat('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      }).format(d);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Stock Status Classifier: Habis (= 0), Menipis (1..5), Stok Aman (> 5)
+    function getStockStatus(stock) {
+      const s = Number(stock) || 0;
+      if (s <= 0) {
+        return { key: 'EMPTY', label: 'Habis', cssClass: 'status-habis' };
+      }
+      if (s <= 5) {
+        return { key: 'LOW', label: 'Menipis', cssClass: 'status-menipis' };
+      }
+      return { key: 'SAFE', label: 'Stok Aman', cssClass: 'status-aman' };
+    }
+
+    function renderStockBadgeHtml(stock) {
+      const st = getStockStatus(stock);
+      return `<span class="stock-status-badge ${st.cssClass}"><span class="stock-status-dot"></span>${st.label}</span>`;
+    }
+
+    function animateNumber(el, fromVal, toVal, formatter) {
+      const start = performance.now();
+      const duration = 450;
+      function frame(now) {
+        const progress = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(fromVal + (toVal - fromVal) * eased);
+        el.textContent = formatter ? formatter(current) : current.toLocaleString('id-ID');
+        if (progress < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // Strict Form Validation (Add & Edit)
+    function validateProductFields({ nameEl, categoryEl, priceEl, stockEl, errorEl }) {
+      [nameEl, categoryEl, priceEl, stockEl].forEach((el) => el.classList.remove('input-invalid'));
+      if (errorEl) errorEl.classList.add('hidden');
+
+      const name = String(nameEl.value || '').trim();
+      const category = String(categoryEl.value || '').trim();
+      const priceRaw = String(priceEl.value ?? '').trim();
+      const stockRaw = String(stockEl.value ?? '').trim();
+
+      const fail = (el, msg) => {
+        if (el) {
+          el.classList.add('input-invalid');
+          el.focus();
+        }
+        if (errorEl) {
+          errorEl.textContent = msg;
+          errorEl.classList.remove('hidden');
+        }
+        showAlert(msg, 'error');
+        return null;
+      };
+
+      if (!name) return fail(nameEl, 'Nama produk wajib diisi dan tidak boleh kosong.');
+      if (!category) return fail(categoryEl, 'Kategori produk wajib diisi dan tidak boleh kosong.');
+      if (priceRaw === '' || Number.isNaN(Number(priceRaw)) || Number(priceRaw) < 0) {
+        return fail(priceEl, 'Harga produk harus berupa angka valid minimal 0.');
+      }
+      const parsedStock = Number(stockRaw);
+      if (stockRaw === '' || !Number.isInteger(parsedStock) || parsedStock < 0) {
+        return fail(stockEl, 'Jumlah stok harus berupa bilangan bulat minimal 0.');
+      }
+
+      return {
+        name,
+        category,
+        price: Number(priceRaw),
+        stock: parsedStock
+      };
+    }
+
+    // Eye Icon Password Show / Hide
+    document.querySelectorAll('[data-eye]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.eye);
+        if (!input) return;
+        const nextType = input.type === 'password' ? 'text' : 'password';
+        input.type = nextType;
+        catState.isPasswordFocused = nextType === 'password' && document.activeElement === input;
+      });
+    });
+
+    // Live Preview Helpers for Add Form & Edit Modal
+    function updateAddStockPreview() {
+      addStockStatusPreview.innerHTML = renderStockBadgeHtml(productStockInput.value);
+    }
+
+    function updateEditStockPreview() {
+      editStockStatusPreview.innerHTML = renderStockBadgeHtml(editProductStockInput.value);
+    }
+
+    productPriceInput.addEventListener('input', () => {
+      pricePreview.textContent = formatRupiah(productPriceInput.value);
+      productPriceInput.classList.remove('input-invalid');
+    });
+
+    productStockInput.addEventListener('input', () => {
+      updateAddStockPreview();
+      productStockInput.classList.remove('input-invalid');
+    });
+
+    editProductPriceInput.addEventListener('input', () => {
+      editPricePreview.textContent = formatRupiah(editProductPriceInput.value);
+      editProductPriceInput.classList.remove('input-invalid');
+    });
+
+    editProductStockInput.addEventListener('input', () => {
+      updateEditStockPreview();
+      editProductStockInput.classList.remove('input-invalid');
+    });
+
+    [productNameInput, productCategoryInput, editProductNameInput, editProductCategoryInput].forEach((el) => {
+      el.addEventListener('input', () => el.classList.remove('input-invalid'));
+    });
+
+    function setupCategoryChips(containerEl, inputEl, nextFocusEl) {
+      const sync = () => {
+        const cur = inputEl.value.trim().toLowerCase();
+        containerEl.querySelectorAll('.quick-chip').forEach((chip) => {
+          chip.classList.toggle('selected', chip.dataset.chip.toLowerCase() === cur);
+        });
+      };
+      inputEl.addEventListener('input', sync);
+      containerEl.addEventListener('click', (e) => {
+        const chip = e.target.closest('.quick-chip');
+        if (!chip) return;
+        inputEl.value = chip.dataset.chip;
+        inputEl.classList.remove('input-invalid');
+        sync();
+        if (nextFocusEl) nextFocusEl.focus();
+      });
+      return sync;
+    }
+
+    const syncAddChips = setupCategoryChips(quickCategoryChips, productCategoryInput, productPriceInput);
+    const syncEditChips = setupCategoryChips(editQuickCategoryChips, editProductCategoryInput, editProductPriceInput);
+
+    stepDownBtn.addEventListener('click', () => {
+      productStockInput.value = Math.max(0, (parseInt(productStockInput.value, 10) || 0) - 1);
+      updateAddStockPreview();
+    });
+
+    stepUpBtn.addEventListener('click', () => {
+      productStockInput.value = Math.max(0, (parseInt(productStockInput.value, 10) || 0) + 1);
+      updateAddStockPreview();
+    });
+
+    editStepDownBtn.addEventListener('click', () => {
+      editProductStockInput.value = Math.max(0, (parseInt(editProductStockInput.value, 10) || 0) - 1);
+      updateEditStockPreview();
+    });
+
+    editStepUpBtn.addEventListener('click', () => {
+      editProductStockInput.value = Math.max(0, (parseInt(editProductStockInput.value, 10) || 0) + 1);
+      updateEditStockPreview();
+    });
+
+    updateAddStockPreview();
+
+    // Toast Notification
+    function showAlert(message, type = 'success') {
+      if (alertTimer) clearTimeout(alertTimer);
+      alertMessage.textContent = message;
+      alertBox.className = `toast ${type}`;
+      alertContainer.classList.remove('hidden');
+      alertTimer = setTimeout(hideAlert, 4500);
+    }
+
+    function hideAlert() {
+      alertContainer.classList.add('hidden');
+    }
+    alertCloseBtn.addEventListener('click', hideAlert);
+
+    // ====================================================
+    // 4. STOCK MUTATION LOGS (Server API + Safe Local Fallback)
+    // ====================================================
+    function getLocalLogs() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(LOCAL_LOGS_KEY));
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function pushLocalLog(entry) {
+      const list = getLocalLogs();
+      const user = getStoredUser();
+      list.unshift({
+        id: Date.now(),
+        product_id: entry.productId || null,
+        product_name: entry.productName,
+        change_type: entry.changeType,
+        qty_change: Number(entry.qtyChange) || 0,
+        prev_stock: Number(entry.prevStock) || 0,
+        new_stock: Number(entry.newStock) || 0,
+        note: entry.note || '',
+        actor_name: user ? user.name : 'Pengguna',
+        created_at: new Date().toISOString()
+      });
+      localStorage.setItem(LOCAL_LOGS_KEY, JSON.stringify(list.slice(0, 100)));
+      if (!serverLogsAvailable) {
+        stockLogsCache = list.slice(0, 100);
+        updateHistoryBadges();
+      }
+    }
+
+    function updateHistoryBadges() {
+      const count = stockLogsCache.length;
+      heroLogCount.textContent = count;
+      historyTotalBadge.textContent = `${count} LOG`;
+    }
+
+    async function fetchStockLogs() {
+      try {
+        const res = await apiFetch('/api/stock-logs');
+        if (Array.isArray(res.data)) {
+          serverLogsAvailable = true;
+          stockLogsCache = res.data;
+          updateHistoryBadges();
+          renderHistoryList();
+          return;
+        }
+      } catch (err) {
+        // Fallback seamlessly if running an un-restarted server instance without /api/stock-logs
+        serverLogsAvailable = false;
+        stockLogsCache = getLocalLogs();
+        updateHistoryBadges();
+        renderHistoryList();
+      }
+    }
+
+    function renderHistoryList() {
+      const filtered = stockLogsCache.filter((log) => {
+        if (activeLogFilter === 'ALL') return true;
+        return String(log.change_type || '').toLowerCase() === activeLogFilter;
+      });
+
+      if (filtered.length === 0) {
+        historyListContainer.innerHTML = `
+          <div class="empty-state">
+            ${stockLogsCache.length === 0
+              ? 'Belum ada riwayat aktivitas atau mutasi stok yang tercatat.'
+              : 'Tidak ada catatan riwayat pada kategori perubahan ini.'}
+          </div>
+        `;
+        return;
+      }
+
+      historyListContainer.innerHTML = filtered
+        .map((log) => {
+          const typeRaw = String(log.change_type || 'edit').toLowerCase();
+          const badgeClass =
+            typeRaw === 'masuk' ? 'log-masuk' : typeRaw === 'keluar' ? 'log-keluar' : 'log-edit';
+          const label =
+            typeRaw === 'masuk' ? 'Masuk' : typeRaw === 'keluar' ? 'Keluar' : 'Edit';
+
+          const qty = Number(log.qty_change) || 0;
+          const qtyPrefix = qty > 0 ? `+${qty}` : `${qty}`;
+          const prevS = Number(log.prev_stock ?? 0);
+          const newS = Number(log.new_stock ?? 0);
+          const actor = log.actor_name ? ` · ${escapeHtml(log.actor_name)}` : '';
+          const noteText = log.note ? `${escapeHtml(log.note)}${actor}` : `Mutasi stok${actor}`;
+
+          return `
+            <div class="history-item">
+              <div class="history-time">${escapeHtml(formatDateTime(log.created_at))}</div>
+              <div>
+                <span class="history-prod">${escapeHtml(log.product_name)}</span>
+                <span class="history-note">${noteText}</span>
+              </div>
+              <div class="history-right">
+                <span class="log-type-badge ${badgeClass}">${label}</span>
+                <span class="log-qty">${qtyPrefix} (${prevS} → ${newS})</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function openHistoryModal() {
+      historyModal.classList.remove('hidden');
+      fetchStockLogs();
+    }
+
+    function closeHistoryModal() {
+      historyModal.classList.add('hidden');
+    }
+
+    openHistoryHeroBtn.addEventListener('click', openHistoryModal);
+    openHistoryToolbarBtn.addEventListener('click', openHistoryModal);
+    historyCloseBtn.addEventListener('click', closeHistoryModal);
+    historyDoneBtn.addEventListener('click', closeHistoryModal);
+    historyModal.addEventListener('click', (e) => {
+      if (e.target === historyModal) closeHistoryModal();
+    });
+
+    refreshLogsBtn.addEventListener('click', async () => {
+      await fetchStockLogs();
+      showAlert('Riwayat mutasi stok berhasil diperbarui.', 'success');
+    });
+
+    historyFilterBar.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-log-filter]');
+      if (!btn) return;
+      activeLogFilter = btn.dataset.logFilter;
+      historyFilterBar.querySelectorAll('.stock-tab-pill').forEach((el) => {
+        el.classList.toggle('active', el === btn);
+      });
+      renderHistoryList();
+    });
+
+    // ====================================================
+    // 5. EDIT PRODUCT MODAL & DELETE CONFIRMATION MODAL
+    // ====================================================
+    function openEditModal(product) {
+      editProductIdInput.value = product.id;
+      editProductNameInput.value = product.name;
+      editProductCategoryInput.value = product.category;
+      editProductPriceInput.value = Number(product.price);
+      editProductStockInput.value = Number(product.stock);
+
+      editModalBadge.textContent = `ID #${product.id}`;
+      editPricePreview.textContent = formatRupiah(product.price);
+      updateEditStockPreview();
+      syncEditChips();
+
+      editFormError.classList.add('hidden');
+      [editProductNameInput, editProductCategoryInput, editProductPriceInput, editProductStockInput].forEach((el) =>
+        el.classList.remove('input-invalid')
+      );
+
+      editModal.classList.remove('hidden');
+      setTimeout(() => editProductNameInput.focus(), 40);
+    }
+
+    function closeEditModal() {
+      editModal.classList.add('hidden');
+    }
+
+    editModalCloseBtn.addEventListener('click', closeEditModal);
+    editCancelBtn.addEventListener('click', closeEditModal);
+    editModal.addEventListener('click', (e) => {
+      if (e.target === editModal) closeEditModal();
+    });
+
+    // Submit Edit Product Modal
+    editProductForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = Number(editProductIdInput.value);
+      const valid = validateProductFields({
+        nameEl: editProductNameInput,
+        categoryEl: editProductCategoryInput,
+        priceEl: editProductPriceInput,
+        stockEl: editProductStockInput,
+        errorEl: editFormError
+      });
+      if (!valid) return;
+
+      const prevItem = productsCache.find((p) => Number(p.id) === id);
+      const prevStock = prevItem ? Number(prevItem.stock) : valid.stock;
+      const diff = valid.stock - prevStock;
+
+      editSubmitBtn.disabled = true;
+      try {
+        const res = await apiFetch(`/api/products/${id}`, {
+          method: 'PUT',
+          body: JSON.stringify({ ...valid, source: 'edit' })
+        });
+
+        pushLocalLog({
+          productId: id,
+          productName: valid.name,
+          changeType: diff > 0 ? 'masuk' : diff < 0 ? 'keluar' : 'edit',
+          qtyChange: diff,
+          prevStock,
+          newStock: valid.stock,
+          note: diff !== 0 ? 'Penyesuaian stok via Edit Produk' : 'Pembaruan detail produk'
+        });
+
+        lastTouchedId = id;
+        closeEditModal();
+        catState.pulseOrigin = { x: 0.5, y: 0.5 };
+        catState.pulseWave = performance.now();
+        showAlert(res.message || `Produk "${valid.name}" berhasil diperbarui.`, 'success');
+        await fetchProducts();
+        await fetchStockLogs();
+      } catch (err) {
+        showAlert(err.message, 'error');
+      } finally {
+        editSubmitBtn.disabled = false;
+      }
+    });
+
+    // Delete Confirmation Modal
+    function askDeleteConfirmation(product) {
+      confirmMessage.textContent = `Apakah Anda yakin ingin menghapus "${product.name}" (Stok saat ini: ${Number(product.stock)} unit) secara permanen?`;
+      confirmModal.classList.remove('hidden');
+      return new Promise((resolve) => {
+        pendingDeleteResolver = resolve;
+      });
+    }
+
+    function closeConfirmModal(answer) {
+      confirmModal.classList.add('hidden');
+      if (pendingDeleteResolver) {
+        pendingDeleteResolver(answer);
+        pendingDeleteResolver = null;
+      }
+    }
+
+    confirmCancelBtn.addEventListener('click', () => closeConfirmModal(false));
+    confirmCloseXBtn.addEventListener('click', () => closeConfirmModal(false));
+    confirmOkBtn.addEventListener('click', () => closeConfirmModal(true));
+    confirmModal.addEventListener('click', (e) => {
+      if (e.target === confirmModal) closeConfirmModal(false);
+    });
+
+    // Global Escape Key Handler for Modals
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (!confirmModal.classList.contains('hidden')) closeConfirmModal(false);
+      else if (!editModal.classList.contains('hidden')) closeEditModal();
+      else if (!historyModal.classList.contains('hidden')) closeHistoryModal();
+    });
+
+    // ====================================================
+    // 6. JWT AUTHENTICATION FLOW (UNCHANGED & PROTECTED)
+    // ====================================================
+    function switchAuthMode(mode) {
+      hideAlert();
+      catState.pulseOrigin = { x: 0.5, y: 0.5 };
+      catState.pulseWave = performance.now();
+
+      if (mode === 'register') {
+        loginForm.classList.add('hidden');
+        registerForm.classList.remove('hidden');
+        authTitle.textContent = 'Daftar';
+        authSubtitle.textContent = 'Buat akun baru untuk mengakses panel produk';
+      } else {
+        registerForm.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+        authTitle.textContent = 'Masuk';
+        authSubtitle.textContent = 'Lanjutkan untuk mengakses panel produk Anda';
+      }
+    }
+
+    goRegisterBtn.addEventListener('click', () => switchAuthMode('register'));
+    quickToRegHint.addEventListener('click', () => switchAuthMode('register'));
+    goLoginBtn.addEventListener('click', () => switchAuthMode('login'));
+
+    async function apiFetch(url, options = {}) {
+      const token = localStorage.getItem(TOKEN_KEY);
+      const headers = {
+        'Content-Type': 'application/json',
+        ...(options.headers || {})
+      };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
+      const response = await fetch(url, { ...options, headers });
+      const data = await response.json().catch(() => ({}));
+
+      if (response.status === 401 && token) {
+        clearSession();
+        renderView();
+        throw new Error(data.message || 'Sesi telah berakhir. Silakan login kembali.');
+      }
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Terjadi kesalahan pada permintaan.');
+      }
+      return data;
+    }
+
+    function saveSession(token, user) {
+      localStorage.setItem(TOKEN_KEY, token);
+      localStorage.setItem(USER_KEY, JSON.stringify(user));
+    }
+
+    function clearSession() {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+      productsCache = [];
+      stockLogsCache = [];
+      activeCategory = 'ALL';
+      activeStockFilter = 'ALL';
+      searchQuery = '';
+      if (searchInput) searchInput.value = '';
+      resetAddProductForm();
+    }
+
+    function getStoredUser() {
+      try {
+        return JSON.parse(localStorage.getItem(USER_KEY));
+      } catch {
+        return null;
+      }
+    }
+
+    function renderView() {
+      const token = localStorage.getItem(TOKEN_KEY);
+      const user = getStoredUser();
+
+      if (token && user) {
+        authSection.classList.add('hidden');
+        dashboardSection.classList.remove('hidden');
+        navUserName.textContent = user.name || 'Pengguna';
+        navUserEmail.textContent = user.email ? `· ${user.email}` : '';
+        window.dispatchEvent(new Event('resize'));
+        fetchProducts();
+        fetchStockLogs();
+      } else {
+        dashboardSection.classList.add('hidden');
+        authSection.classList.remove('hidden');
+        window.dispatchEvent(new Event('resize'));
+      }
+    }
+
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const btn = document.getElementById('registerSubmitBtn');
+
+      if (!name || !email || password.length < 6) {
+        showAlert('Lengkapi nama, email, dan password minimal 6 karakter.', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Registrasi gagal.');
+
+        registerForm.reset();
+        switchAuthMode('login');
+        document.getElementById('loginEmail').value = email;
+        showAlert(data.message || 'Registrasi berhasil! Silakan masuk.', 'success');
+      } catch (err) {
+        showAlert(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const btn = document.getElementById('loginSubmitBtn');
+
+      if (!email || !password) {
+        showAlert('Email dan password wajib diisi.', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Login gagal.');
+
+        loginForm.reset();
+        saveSession(data.token, data.user);
+        renderView();
+        showAlert(`Selamat datang, ${data.user.name}!`, 'success');
+      } catch (err) {
+        showAlert(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      clearSession();
+      renderView();
+      showAlert('Anda telah keluar dari sesi.', 'success');
+    });
+
+    focusFormBtn.addEventListener('click', () => {
+      productNameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      productNameInput.focus();
+    });
+
+    // ====================================================
+    // 7. FILTERS, SORTING, EXPORT CSV & CATALOG RENDERING
+    // ====================================================
+    function setCatalogView(mode) {
+      viewMode = mode;
+      viewTableBtn.classList.toggle('active', mode === 'table');
+      viewGridBtn.classList.toggle('active', mode === 'grid');
+      tableViewWrap.classList.toggle('hidden', mode !== 'table');
+      gridViewWrap.classList.toggle('hidden', mode !== 'grid');
+      renderCatalog();
+    }
+
+    viewTableBtn.addEventListener('click', () => setCatalogView('table'));
+    viewGridBtn.addEventListener('click', () => setCatalogView('grid'));
+
+    document.querySelectorAll('thead th.sortable').forEach((th) => {
+      th.addEventListener('click', () => {
+        const field = th.dataset.sort;
+        if (sortField === field) sortAsc = !sortAsc;
+        else {
+          sortField = field;
+          sortAsc = true;
+        }
+        document.querySelectorAll('thead th.sortable').forEach((el) => {
+          el.classList.remove('sorted');
+          el.querySelector('.sort-arrow').textContent = '↕';
+        });
+        th.classList.add('sorted');
+        th.querySelector('.sort-arrow').textContent = sortAsc ? '↑' : '↓';
+        renderCatalog();
+      });
+    });
+
+    searchInput.addEventListener('input', () => {
+      searchQuery = searchInput.value.trim().toLowerCase();
+      renderCatalog();
+    });
+
+    // Stock Status Filter Tabs (Semua, Stok Aman, Stok Menipis, Habis)
+    stockFilterBar.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-stock-filter]');
+      if (!btn) return;
+      activeStockFilter = btn.dataset.stockFilter;
+      stockFilterBar.querySelectorAll('.stock-tab-pill').forEach((el) => {
+        el.classList.toggle('active', el === btn);
+      });
+      renderCatalog();
+    });
+
+    // Category Filter Pills
+    categoryFilterBar.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-category]');
+      if (!btn) return;
+      activeCategory = btn.dataset.category;
+      renderCategoryPills();
+      renderCatalog();
+    });
+
+    function renderCategoryPills() {
+      const uniqueCategories = Array.from(
+        new Set(productsCache.map((p) => String(p.category || '').trim()).filter(Boolean))
+      );
+
+      if (activeCategory !== 'ALL' && !uniqueCategories.includes(activeCategory)) {
+        activeCategory = 'ALL';
+      }
+
+      const pills = [
+        `<button type="button" class="cat-filter-pill ${activeCategory === 'ALL' ? 'active' : ''}" data-category="ALL">Semua</button>`,
+        ...uniqueCategories.slice(0, 8).map((cat) => {
+          const isActive = activeCategory === cat ? 'active' : '';
+          return `<button type="button" class="cat-filter-pill ${isActive}" data-category="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`;
+        })
+      ];
+      categoryFilterBar.innerHTML = pills.join('');
+    }
+
+    // Export Currently Displayed Products to CSV
+    exportCsvBtn.addEventListener('click', () => {
+      const visibleProducts = getFilteredAndSortedProducts();
+      if (visibleProducts.length === 0) {
+        showAlert('Tidak ada data produk yang sedang tampil untuk diekspor.', 'error');
+        return;
+      }
+
+      const csvEscape = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      const headers = [
+        'No',
+        'ID Produk',
+        'Nama Produk',
+        'Kategori',
+        'Harga (IDR)',
+        'Format Harga',
+        'Jumlah Stok',
+        'Status Stok',
+        'Dibuat Oleh',
+        'Waktu Dibuat'
+      ];
+
+      const rows = visibleProducts.map((p, idx) => {
+        const status = getStockStatus(p.stock).label;
+        return [
+          idx + 1,
+          p.id,
+          p.name,
+          p.category,
+          Number(p.price) || 0,
+          formatRupiah(p.price),
+          Number(p.stock) || 0,
+          status,
+          p.created_by || '-',
+          formatDateTime(p.created_at)
+        ]
+          .map(csvEscape)
+          .join(',');
+      });
+
+      const csvContent = '\uFEFF' + [headers.map(csvEscape).join(','), ...rows].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const now = new Date();
+      const dateStamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `daftar-produk-${dateStamp}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showAlert(`Berhasil mengekspor ${visibleProducts.length} produk ke file CSV.`, 'success');
+    });
+
+    async function fetchProducts() {
+      try {
+        const result = await apiFetch('/api/products');
+        productsCache = Array.isArray(result.data) ? result.data : [];
+        updateStats();
+        renderCategoryPills();
+        renderCatalog();
+      } catch (err) {
+        showAlert(err.message, 'error');
+      }
+    }
+
+    function updateStats() {
+      const totalProducts = productsCache.length;
+      const totalStock = productsCache.reduce((acc, item) => acc + Number(item.stock || 0), 0);
+      const totalValue = productsCache.reduce(
+        (acc, item) => acc + Number(item.price || 0) * Number(item.stock || 0),
+        0
+      );
+      const categoriesCount = new Set(
+        productsCache.map((item) => String(item.category || '').trim().toLowerCase()).filter(Boolean)
+      ).size;
+
+      let safeCount = 0;
+      let lowCount = 0;
+      let emptyCount = 0;
+      productsCache.forEach((item) => {
+        const st = getStockStatus(item.stock).key;
+        if (st === 'EMPTY') emptyCount++;
+        else if (st === 'LOW') lowCount++;
+        else safeCount++;
+      });
+
+      cntStockAll.textContent = totalProducts;
+      cntStockSafe.textContent = safeCount;
+      cntStockLow.textContent = lowCount;
+      cntStockEmpty.textContent = emptyCount;
+
+      statHealthSub.textContent = `${safeCount} produk berstatus stok aman`;
+      statLowSub.textContent = `${lowCount} menipis · ${emptyCount} habis`;
+
+      animateNumber(statTotalProducts, prevStats.products, totalProducts);
+      animateNumber(statTotalStock, prevStats.stock, totalStock);
+      animateNumber(statTotalCategories, prevStats.categories, categoriesCount);
+      animateNumber(statTotalValue, prevStats.value, totalValue, formatRupiah);
+
+      prevStats.products = totalProducts;
+      prevStats.stock = totalStock;
+      prevStats.categories = categoriesCount;
+      prevStats.value = totalValue;
+    }
+
+    function getFilteredAndSortedProducts() {
+      const filtered = productsCache.filter((product) => {
+        const matchCategory =
+          activeCategory === 'ALL' || String(product.category || '').trim() === activeCategory;
+        const stockKey = getStockStatus(product.stock).key;
+        const matchStock =
+          activeStockFilter === 'ALL' || stockKey === activeStockFilter;
+        const matchSearch =
+          !searchQuery ||
+          String(product.name || '').toLowerCase().includes(searchQuery) ||
+          String(product.category || '').toLowerCase().includes(searchQuery);
+        return matchCategory && matchStock && matchSearch;
+      });
+
+      if (sortField === 'newest') return filtered;
+
+      return [...filtered].sort((a, b) => {
+        let va = a[sortField];
+        let vb = b[sortField];
+        if (sortField === 'price' || sortField === 'stock') {
+          va = Number(va) || 0;
+          vb = Number(vb) || 0;
+          return sortAsc ? va - vb : vb - va;
+        }
+        va = String(va || '').toLowerCase();
+        vb = String(vb || '').toLowerCase();
+        if (va < vb) return sortAsc ? -1 : 1;
+        if (va > vb) return sortAsc ? 1 : -1;
+        return 0;
+      });
+    }
+
+    function renderCatalog() {
+      const list = getFilteredAndSortedProducts();
+      visibleCountBadge.textContent = `${list.length} ITEM`;
+
+      if (viewMode === 'table') {
+        if (productsCache.length === 0) {
+          productTableBody.innerHTML = `
+            <tr>
+              <td colspan="6" class="empty-state">
+                Belum ada data produk. Tambahkan produk pertama Anda melalui formulir di sebelah kiri.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        if (list.length === 0) {
+          productTableBody.innerHTML = `
+            <tr>
+              <td colspan="6" class="empty-state">
+                Tidak ditemukan produk yang cocok dengan filter status stok, kategori, atau pencarian.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        productTableBody.innerHTML = list
+          .map((product, index) => {
+            const stockVal = Number(product.stock) || 0;
+            const creatorInfo = product.created_by ? `Oleh ${escapeHtml(product.created_by)}` : `ID #${product.id}`;
+            const flashClass = Number(product.id) === Number(lastTouchedId) ? 'flash-row' : '';
+
+            return `
+              <tr class="${flashClass}">
+                <td>${index + 1}</td>
+                <td>
+                  <span class="prod-title">${escapeHtml(product.name)}</span>
+                  <span class="prod-sub">${creatorInfo}</span>
+                </td>
+                <td><span class="cat-badge">${escapeHtml(product.category)}</span></td>
+                <td class="price-text">${formatRupiah(product.price)}</td>
+                <td>
+                  <div class="stock-cell-wrap">
+                    <span class="stock-num-display">${stockVal.toLocaleString('id-ID')} unit</span>
+                    ${renderStockBadgeHtml(stockVal)}
+                  </div>
+                </td>
+                <td>
+                  <div class="action-group">
+                    <div class="inline-stepper" title="Quick Stock Adjust">
+                      <button type="button" class="mini-btn" data-action="stock-dec" data-id="${product.id}" ${stockVal <= 0 ? 'disabled' : ''} aria-label="Kurangi 1 stok">−</button>
+                      <span class="stock-val">${stockVal}</span>
+                      <button type="button" class="mini-btn" data-action="stock-inc" data-id="${product.id}" aria-label="Tambah 1 stok">+</button>
+                    </div>
+                    <button type="button" class="act-btn act-edit" data-action="edit" data-id="${product.id}">Edit</button>
+                    <button type="button" class="act-btn act-del" data-action="delete" data-id="${product.id}">Hapus</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+      } else {
+        if (list.length === 0) {
+          gridViewWrap.innerHTML = `
+            <div class="empty-state" style="grid-column: 1 / -1;">
+              ${productsCache.length === 0
+                ? 'Belum ada data produk. Tambahkan produk pertama Anda.'
+                : 'Tidak ada produk yang cocok dengan filter status stok atau pencarian.'}
+            </div>
+          `;
+          return;
+        }
+
+        gridViewWrap.innerHTML = list
+          .map((product) => {
+            const stockVal = Number(product.stock) || 0;
+            return `
+              <article class="prod-glass-tile">
+                <div>
+                  <div class="tile-top-meta">
+                    <span class="cat-badge">${escapeHtml(product.category)}</span>
+                    ${renderStockBadgeHtml(stockVal)}
+                  </div>
+                  <strong class="prod-title" style="font-size:0.98rem; margin-bottom:4px;">${escapeHtml(product.name)}</strong>
+                  <div class="price-text" style="font-size:0.94rem; opacity:0.92;">${formatRupiah(product.price)}</div>
+                  <div class="prod-sub" style="margin-top:4px;">Stok tersedia: ${stockVal.toLocaleString('id-ID')} unit</div>
+                </div>
+
+                <div class="tile-footer">
+                  <div class="inline-stepper" title="Quick Stock Adjust">
+                    <button type="button" class="mini-btn" data-action="stock-dec" data-id="${product.id}" ${stockVal <= 0 ? 'disabled' : ''}>−</button>
+                    <span class="stock-val">${stockVal}</span>
+                    <button type="button" class="mini-btn" data-action="stock-inc" data-id="${product.id}">+</button>
+                  </div>
+                  <div class="action-group">
+                    <button type="button" class="act-btn act-edit" data-action="edit" data-id="${product.id}">Edit</button>
+                    <button type="button" class="act-btn act-del" data-action="delete" data-id="${product.id}">Hapus</button>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    function resetAddProductForm() {
+      productForm.reset();
+      productStockInput.value = 10;
+      pricePreview.textContent = 'Rp 0';
+      addFormError.classList.add('hidden');
+      [productNameInput, productCategoryInput, productPriceInput, productStockInput].forEach((el) =>
+        el.classList.remove('input-invalid')
+      );
+      syncAddChips();
+      updateAddStockPreview();
+    }
+
+    refreshBtn.addEventListener('click', async () => {
+      catState.pulseOrigin = { x: 0.5, y: 0.5 };
+      catState.pulseWave = performance.now();
+      await fetchProducts();
+      await fetchStockLogs();
+      showAlert('Data produk & riwayat stok berhasil disinkronkan.', 'success');
+    });
+
+    // Submit Add New Product
+    productForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const valid = validateProductFields({
+        nameEl: productNameInput,
+        categoryEl: productCategoryInput,
+        priceEl: productPriceInput,
+        stockEl: productStockInput,
+        errorEl: addFormError
+      });
+      if (!valid) return;
+
+      productSubmitBtn.disabled = true;
+      try {
+        const res = await apiFetch('/api/products', {
+          method: 'POST',
+          body: JSON.stringify(valid)
+        });
+
+        const createdId = res.data ? Number(res.data.id) : null;
+        lastTouchedId = createdId;
+
+        pushLocalLog({
+          productId: createdId,
+          productName: valid.name,
+          changeType: 'masuk',
+          qtyChange: valid.stock,
+          prevStock: 0,
+          newStock: valid.stock,
+          note: 'Produk baru ditambahkan'
+        });
+
+        catState.pulseOrigin = { x: 0.5, y: 0.5 };
+        catState.pulseWave = performance.now();
+        resetAddProductForm();
+        showAlert(res.message || `Produk "${valid.name}" berhasil ditambahkan.`, 'success');
+        await fetchProducts();
+        await fetchStockLogs();
+      } catch (err) {
+        showAlert(err.message, 'error');
+      } finally {
+        productSubmitBtn.disabled = false;
+      }
+    });
+
+    // Row & Grid Actions: Edit Modal, Quick Stock +/-, Delete Confirmation
+    async function handleCatalogAction(e) {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+
+      const id = Number(btn.dataset.id);
+      const action = btn.dataset.action;
+      const product = productsCache.find((item) => Number(item.id) === id);
+      if (!product) return;
+
+      if (action === 'edit') {
+        openEditModal(product);
+      } else if (action === 'delete') {
+        const confirmed = await askDeleteConfirmation(product);
+        if (!confirmed) return;
+
+        try {
+          const res = await apiFetch(`/api/products/${id}`, { method: 'DELETE' });
+          pushLocalLog({
+            productId: id,
+            productName: product.name,
+            changeType: 'keluar',
+            qtyChange: -(Number(product.stock) || 0),
+            prevStock: Number(product.stock) || 0,
+            newStock: 0,
+            note: 'Produk dihapus dari katalog'
+          });
+
+          catState.pulseOrigin = { x: 0.5, y: 0.5 };
+          catState.pulseWave = performance.now();
+          showAlert(res.message || `Produk "${product.name}" berhasil dihapus.`, 'success');
+          await fetchProducts();
+          await fetchStockLogs();
+        } catch (err) {
+          showAlert(err.message, 'error');
+        }
+      } else if (action === 'stock-inc' || action === 'stock-dec') {
+        const prevStock = Number(product.stock) || 0;
+        const delta = action === 'stock-inc' ? 1 : -1;
+        const nextStock = Math.max(0, prevStock + delta);
+        if (nextStock === prevStock) return;
+
+        btn.disabled = true;
+        try {
+          await apiFetch(`/api/products/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify({
+              name: product.name,
+              category: product.category,
+              price: Number(product.price),
+              stock: nextStock,
+              source: 'quick'
+            })
+          });
+
+          pushLocalLog({
+            productId: id,
+            productName: product.name,
+            changeType: delta > 0 ? 'masuk' : 'keluar',
+            qtyChange: delta,
+            prevStock,
+            newStock: nextStock,
+            note: delta > 0 ? 'Quick Stock (+1)' : 'Quick Stock (-1)'
+          });
+
+          lastTouchedId = id;
+          const signStr = delta > 0 ? '+1' : '-1';
+          showAlert(`Stok "${product.name}" diperbarui (${signStr}) menjadi ${nextStock} unit.`, 'success');
+          await fetchProducts();
+          await fetchStockLogs();
+        } catch (err) {
+          showAlert(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      }
+    }
+
+    productTableBody.addEventListener('click', handleCatalogAction);
+    gridViewWrap.addEventListener('click', handleCatalogAction);
+
+    // Boot
+    renderView();
+  </script>
+</body>
+</html>
